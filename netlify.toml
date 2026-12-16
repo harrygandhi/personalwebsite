@@ -8,6 +8,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/subscribe"
+  to = "/.netlify/functions/subscribe"
+  status = 200
+
+[[redirects]]
   from = "/writing/:slug"
   to = "/.netlify/functions/blog-render/:slug"
   status = 200

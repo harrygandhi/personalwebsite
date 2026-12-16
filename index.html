@@ -318,9 +318,6 @@ nav a:hover::before{clip-path:inset(0 0 0 0);}
    CONFIGURATION
    ═══════════════════════════════════════════════════════════ */
 
-// MailerLite (for subscribe button)
-const MAILERLITE_API_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiY2FhMjdkNDA3ZWRkNjEwMzgxM2Q2MWY0NzYwOTE4ZDJlMGMxMWM4ODA3OTc0YTNlMzE3MWJiYjY2M2ZlYTdlZTdkZDVmZWQyYjBiYmI0ZjYiLCJpYXQiOjE3NzI4NjE3MjEuMDk1NTI2LCJuYmYiOjE3NzI4NjE3MjEuMDk1NTI5LCJleHAiOjQ5Mjg1MzUzMjEuMDg5NjQxLCJzdWIiOiIyMTg4MjM2Iiwic2NvcGVzIjpbXX0.MkaJasS4BO9PppWszc-CwvbQXtPmVGAAskMWPDyZfbvfOnfmADbx8Dm2KyMxPBH3xHy2HNstZTrFKszyaFPLKuNL4N0fZK7RfzvDpnr6UiBRvmtZIgzyyN1_bIJyFLVZVKaXyc207CfTfBbpV6__8ZV95MyJlmwaDUHpdB95ImUQVrchFivQXnAcJDkz9YiWgYTyu3aSNfMNN6GsH1MYzAWGSQtc7NDNKJ3sjvSP9FmWNpQnsJuZ3afMCasGFy0BHxt8oIX4I-JcGU1cRMcxwsGf3CGuBKM99Up41ykQhPoZuqT0SLg792vMMOjApX9trmhtR6k8FjoZQJvqjxRn-K1ATiwmycSmkrxWJFI0gzZbOOMktRIERUJsgpwWhCS3E2hQFRWhTZeWVQGk2ToaUKJU3DkSdg30VjNWRPvpBY23-WB3AoD_1ULy3Rya3o8X3ic27qRy9TYE3GQNoN1vc1PCl5Nfegf7a3mj8sJk087tioJ6jHs23LoeH-hIT58k-_DnxWqGJpLuhbcZXlZxHTgLiTDVHqNdgeqU7fNO4WivohL4ltWaMuQV5qxtfrm_OKG5BXO983GUMw1J3LX4MdYPrXl9QtfDgp1qNalb5ag3fgNGHmBu76GAurK2qkOhkZtEt-YliJum6xCXUVsv0dFYY88i6rZztPBUnLI1Eyo';
-const MAILERLITE_GROUP_ID = '181258728256833207';
 
 /* ═══════════════════════════════════════════════════════════
    NAV — hide on scroll
@@ -381,18 +378,12 @@ async function subscribe(){
   const email = document.getElementById('subEmail').value.trim();
   if(!email || !email.includes('@')){alert('Please enter a valid email.');return;}
 
-  if(MAILERLITE_API_KEY === 'YOUR_MAILERLITE_API_KEY'){
-    alert('Thanks for subscribing! (MailerLite not configured yet — email saved locally)');
-    console.log('Subscriber email:', email);
-    document.getElementById('subEmail').value = '';
-    return;
-  }
 
   try{
-    const res = await fetch('https://connect.mailerlite.com/api/subscribers',{
+    const res = await fetch('/api/subscribe',{
       method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+MAILERLITE_API_KEY},
-      body:JSON.stringify({email, groups:[MAILERLITE_GROUP_ID]})
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email})
     });
     if(res.ok){
       alert('Thanks for subscribing!');

@@ -1,6 +1,6 @@
 # Harry Gandhi Personal Website — Context Document
 
-*Last updated: 2026-09-03*
+*Last updated: 2026-12-16*
 
 ## Overview
 
@@ -13,7 +13,7 @@ Seven pages:
 4. **`magic.html`** — Interactive card trick + Wesley Wang film reveal
 5. **`h3ll0.html`** — Semi-private (unlisted) contact page at `/h3ll0`
 6. **`404.html`** — Custom 404 page (butterfly postcard)
-7. **`momentary.html`** — "Momentary Notes": generative music + ink kaleidoscope at `/momentary`, linked from the main nav **(built, not yet committed)**
+7. **`momentary.html`** — "Momentary Notes": generative music + ink kaleidoscope at `/momentary`, linked from the main nav
 
 ---
 
@@ -25,7 +25,7 @@ Seven pages:
 | **Hosting** | Netlify (auto-deploys on push to `main`) |
 | **Domain** | harrygandhi.com — Netlify DNS, nameservers at Bluehost (`dns1-4.p04.nsone.net`) |
 | **CMS** | Notion API (env vars: `NOTION_API_KEY`, `NOTION_DATABASE_ID`) |
-| **Email** | MailerLite (API key + group ID `181258728256833207` hardcoded in each HTML file) |
+| **Email** | MailerLite via the `subscribe` Netlify Function (env vars: `MAILERLITE_API_KEY`, optional `MAILERLITE_GROUP_ID`, default group `181258728256833207`). The key is never in page code |
 | **Serverless** | Netlify Functions at `netlify/functions/` |
 
 ### Netlify Config (`netlify.toml`)
@@ -37,6 +37,11 @@ Seven pages:
 [[redirects]]
   from = "/api/notion/*"
   to = "/.netlify/functions/notion/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/subscribe"
+  to = "/.netlify/functions/subscribe"
   status = 200
 
 [[redirects]]
@@ -69,6 +74,7 @@ Personal Website/
   netlify/
     functions/
       notion.js                    # Notion API proxy
+      subscribe.js                 # MailerLite signup proxy (keeps the API key server-side)
       blog-render.js               # SSR blog post meta tag injection for /writing/:slug
   favicon.png                      # Sunflower favicon (transparent)
   sunflowerfavicon.png             # Source favicon image
@@ -143,7 +149,7 @@ Each essay page can have an inline database named anything at the bottom:
 - Hamburger → full-page menu (edge-to-edge, black text centered)
 - Credit text `max-width:460px` matches intro's left edge
 
-**Nav:** Fixed top-right — Home, Writing links + email subscribe input.
+**Nav:** Fixed top-right — Home, Writing, Momentary Notes links + email subscribe input.
 - Hover: rugged hand-drawn underline sweeps in from left to right (via `#roughline` SVG filter, 0.3s clip-path animation)
 - No "Magic" link — the magic page is unlisted, only linked via the PS
 
@@ -320,7 +326,7 @@ Netlify serves this automatically for missing routes.
 
 ### 7. `momentary.html` — "Momentary Notes"
 
-**Status: built and verified locally, NOT yet committed or deployed.** Lives at `/momentary` (Netlify serves `.html` at the extensionless path automatically) and is **linked from the main nav as "Momentary Notes"** on index, writing and blog-post — so unlike magic, this one is meant to be found. Was called `screensaver.html` with the working title "Stillness" through most of its build; both names are gone.
+Committed in `23fad30`. Lives at `/momentary` (Netlify serves `.html` at the extensionless path automatically) and is **linked from the main nav as "Momentary Notes"** on index, writing and blog-post — so unlike magic, this one is meant to be found. Was called `screensaver.html` with the working title "Stillness" through most of its build; both names are gone.
 
 **Background:** `#faf8f5`. Ink `#1a1a1a`, single accent `#c47a3a`. **No nav** (same as magic).
 
@@ -397,6 +403,13 @@ Routes:
 
 Env vars: `NOTION_API_KEY`, `NOTION_DATABASE_ID`
 
+### `subscribe.js` — MailerLite signup proxy
+
+- `POST /api/subscribe` with `{ "email": "..." }` (redirect in `netlify.toml`)
+- Checks the email, then adds it to the MailerLite group using `MAILERLITE_API_KEY` from Netlify env vars
+- Returns 200 `{ok:true}`, 400 for a bad email, 405 for non-POST, 500 if the key is not set, 502 if MailerLite fails
+- Not reachable from `python -m http.server`; use `npx netlify dev` or test after deploy
+
 ### `blog-render.js` — SSR meta tag injection for /writing/:slug
 
 - Extracts slug from URL path
@@ -414,7 +427,6 @@ Result: shared blog post URLs on WhatsApp/iMessage/Telegram/Slack show the essay
 ## Shared Patterns
 
 **Nav:**
-- Home + Writing links + subscribe form
 - Home + Writing + **Momentary Notes** links, then the subscribe form
 - Fixed-position on home and writing pages; normal flow on blog-post; **no nav on magic or momentary** (the pages themselves are chrome-free)
 - **`blog-post.html` nav links must be absolute** (`/index.html`, not `index.html`) — it is served from `/writing/[slug]`, so relative links resolve inside `/writing/`
@@ -424,7 +436,7 @@ Result: shared blog post URLs on WhatsApp/iMessage/Telegram/Slack show the essay
 
 **Mobile hamburger:** 3 spans → animates to X on `.open`. `nav.menu-open` covers viewport with z-index:100.
 
-**MailerLite subscribe:** Same API key/group across pages. `subscribe(inputId)` POSTs email to `connect.mailerlite.com/api/subscribers`.
+**MailerLite subscribe:** `subscribe()` (`subscribe(inputId)` on blog-post) POSTs `{email}` to `/api/subscribe`; the `subscribe` function adds it to the MailerLite group. Never put the MailerLite key back in page code — every page is public.
 
 **Favicon:** `favicon.png` (transparent sunflower). Blog-post uses absolute path `/favicon.png`.
 
@@ -486,18 +498,19 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Pending Future Work (discussed, not done)
 
-- **Commit and deploy `momentary.html`** — built, working, and already wired into the nav, but still uncommitted. Open questions Harry may want to revisit: the label reads "Take me back" (he once wrote "Take me home"); the play disc is filled all the time rather than only while pulsing; with sound blocked a first-time visitor sees a nearly blank page until they click, since no notes means no ink; and with `SPIN = 0` the orange bass spines now land in the same place every cycle and accumulate into four strong radial lines, where rotation used to smear them.
+- **Replace the MailerLite API key** — the old one was public in page code and remains in git history. Create a new key in MailerLite, set it as `MAILERLITE_API_KEY` in Netlify env vars, redeploy, then delete the old key. Until the env var is set, signups return an error
+- **Momentary Notes open questions** (shipped in `23fad30`): Harry may want to revisit: the label reads "Take me back" (he once wrote "Take me home"); the play disc is filled all the time rather than only while pulsing; with sound blocked a first-time visitor sees a nearly blank page until they click, since no notes means no ink; and with `SPIN = 0` the orange bass spines now land in the same place every cycle and accumulate into four strong radial lines, where rotation used to smear them.
 - **Tag-based filtering** on writing page (Notion `Tags` multi-select + filter chips)
 - **Multi-image hero animation** on home (cycle through 4 color variants — currently just B&W↔color pair)
 - **Zapier auto-email** integration
 - **MailerLite welcome email** automation
-- **"Try again" button on magic finalS** — was discussed but never landed (only the slower riffle + doozy removal shipped from that round). Details: pick new force card, reset scene index to 0, use "Welcome again." / "You ready for another try?" for scenes 0 and 1 based on `attemptCount` counter. Only one retry allowed. Change `const forceCard`/`const deck1`/`const deck2` to `let` to support reassignment.
 
 ---
 
 ## Recently Completed (rough reverse chronological)
 
-- **`momentary.html`** — "Momentary Notes", generative music + ink kaleidoscope; added to the main nav (uncommitted; see section 7)
+- **Moved MailerLite signups server-side** — the API key had been hardcoded in index, writing and blog-post; it now lives only in the `subscribe` function. The old key is still in git history, so it must be replaced in MailerLite (see Pending)
+- **`momentary.html`** — "Momentary Notes", generative music + ink kaleidoscope; added to the main nav (`23fad30`)
 - **Fixed broken nav links on essay pages** — `blog-post.html` is served at `/writing/:slug` with no `<base>`, so its relative `index.html` / `writing.html` nav links resolved to `/writing/index.html` and `/writing/writing.html`, both 404. Now absolute. Pre-existing bug, found while adding the new nav item
 - Second riffle: dropped doozy between force cards (`[true, false, true]` → `[true, true]`)
 - Slowed riffle timing (+12ms each)
