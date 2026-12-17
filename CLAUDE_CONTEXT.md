@@ -25,7 +25,7 @@ Seven pages:
 | **Hosting** | Netlify (auto-deploys on push to `main`) |
 | **Domain** | harrygandhi.com — Netlify DNS, nameservers at Bluehost (`dns1-4.p04.nsone.net`) |
 | **CMS** | Notion API (env vars: `NOTION_API_KEY`, `NOTION_DATABASE_ID`) |
-| **Email** | MailerLite via the `subscribe` Netlify Function (env vars: `MAILERLITE_API_KEY`, optional `MAILERLITE_GROUP_ID`, default group `181258728256833207`). The key is never in page code |
+| **Email** | MailerLite via the `subscribe` Netlify Function (env vars: `MAILER_API_KEY`, optional `MAILERLITE_GROUP_ID`, default group `181258728256833207`). The key is never in page code |
 | **Serverless** | Netlify Functions at `netlify/functions/` |
 
 ### Netlify Config (`netlify.toml`)
@@ -406,7 +406,7 @@ Env vars: `NOTION_API_KEY`, `NOTION_DATABASE_ID`
 ### `subscribe.js` — MailerLite signup proxy
 
 - `POST /api/subscribe` with `{ "email": "..." }` (redirect in `netlify.toml`)
-- Checks the email, then adds it to the MailerLite group using `MAILERLITE_API_KEY` from Netlify env vars
+- Checks the email, then adds it to the MailerLite group using `MAILER_API_KEY` from Netlify env vars
 - Returns 200 `{ok:true}`, 400 for a bad email, 405 for non-POST, 500 if the key is not set, 502 if MailerLite fails
 - Not reachable from `python -m http.server`; use `npx netlify dev` or test after deploy
 
@@ -498,7 +498,7 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Pending Future Work (discussed, not done)
 
-- **Replace the MailerLite API key** — the old one was public in page code and remains in git history. Create a new key in MailerLite, set it as `MAILERLITE_API_KEY` in Netlify env vars, redeploy, then delete the old key. Until the env var is set, signups return an error
+- **Replace the MailerLite API key** — the old one was public in page code and remains in git history. Create a new key in MailerLite, set it as `MAILER_API_KEY` in Netlify env vars, redeploy, then delete the old key. Until the env var is set, signups return an error
 - **Momentary Notes open questions** (shipped in `23fad30`): Harry may want to revisit: the label reads "Take me back" (he once wrote "Take me home"); the play disc is filled all the time rather than only while pulsing; with sound blocked a first-time visitor sees a nearly blank page until they click, since no notes means no ink; and with `SPIN = 0` the orange bass spines now land in the same place every cycle and accumulate into four strong radial lines, where rotation used to smear them.
 - **Tag-based filtering** on writing page (Notion `Tags` multi-select + filter chips)
 - **Multi-image hero animation** on home (cycle through 4 color variants — currently just B&W↔color pair)

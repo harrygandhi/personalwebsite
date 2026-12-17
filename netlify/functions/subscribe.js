@@ -5,10 +5,10 @@
  * lives only here, as a Netlify environment variable, so it never reaches
  * the browser.
  *
- * Env vars: MAILERLITE_API_KEY (required), MAILERLITE_GROUP_ID (optional,
+ * Env vars: MAILER_API_KEY (required), MAILERLITE_GROUP_ID (optional,
  * defaults to the Blog Subscribers group).
  */
-const MAILERLITE_API_KEY = process.env.MAILERLITE_API_KEY;
+const MAILER_API_KEY = process.env.MAILER_API_KEY;
 const MAILERLITE_GROUP_ID = process.env.MAILERLITE_GROUP_ID || '181258728256833207';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
@@ -21,7 +21,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return reply(405, { error: 'Method not allowed' });
   }
-  if (!MAILERLITE_API_KEY) {
+  if (!MAILER_API_KEY) {
     return reply(500, { error: 'Subscribe is not configured' });
   }
 
@@ -41,7 +41,7 @@ exports.handler = async (event) => {
       headers: {
         ...jsonHeaders,
         'Accept': 'application/json',
-        'Authorization': `Bearer ${MAILERLITE_API_KEY}`
+        'Authorization': `Bearer ${MAILER_API_KEY}`
       },
       body: JSON.stringify({ email, groups: [MAILERLITE_GROUP_ID] })
     });
