@@ -71,6 +71,7 @@ Personal Website/
   h3ll0.html                       # Semi-private contact page (noindex)
   404.html                         # Custom 404 (butterfly postcard)
   magic-clip.mp4                   # 40s Wesley Wang clip (3.4 MB, gitignored source)
+  subscribe-note.js                # Shared subscribe() + taped-postcard confirmation (index, writing, blog-post)
   netlify.toml                     # Netlify build/redirect config
   netlify/
     functions/
@@ -437,7 +438,7 @@ Result: shared blog post URLs on WhatsApp/iMessage/Telegram/Slack show the essay
 
 **Mobile hamburger:** 3 spans → animates to X on `.open`. `nav.menu-open` covers viewport with z-index:100.
 
-**MailerLite subscribe:** `subscribe()` (`subscribe(inputId)` on blog-post) POSTs `{email}` to `/api/subscribe`; the `subscribe` function adds it to the MailerLite group. Never put the MailerLite key back in page code — every page is public.
+**MailerLite subscribe:** one shared file, `subscribe-note.js` (loaded as `subscribe-note.js` on index/writing, `/subscribe-note.js` on blog-post), defines `subscribe(inputId)` (defaults to `#subEmail`). It POSTs `{email}` to `/api/subscribe` and answers with a **taped postcard note** instead of `alert()`: white card, tape strip, slight tilt, Brygada, orange ✦. Three states: success ("You're on the list." + thank-you line, no signature, 7s), invalid email (orange outline on the input, 5s), failure (8s). On desktop it sits just under the form used, or above it when there is no room (essay footer); under 900px it is full-width at the bottom. Button shows "Subscribing…" while waiting; Enter submits; Esc or × closes; hover pauses the auto-dismiss; a successful sign-up from the mobile menu closes the menu. It injects its own CSS. Do not re-add per-page subscribe functions — a page-level `function subscribe` would override it. Never put the MailerLite key back in page code — every page is public.
 
 **Favicon:** `favicon.png` (transparent sunflower). Blog-post uses absolute path `/favicon.png`.
 
@@ -499,7 +500,6 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Pending Future Work (discussed, not done)
 
-- **NEXT SESSION — better sign-up confirmation.** All three pages still use a plain browser `alert()` ("Thanks for subscribing!" / "Something went wrong") after Subscribe. Harry wants an on-brand replacement in the site style (cream, Brygada, orange accent). Shared `subscribe()` code lives in index, writing and blog-post (blog-post takes an input id, two forms). The function returns 400 for a bad email, 502 if MailerLite fails
 - **NEXT SESSION — automated welcome email** for new subscribers. Natural fit: a MailerLite automation triggered when someone joins group `181258728256833207` (set up in the MailerLite dashboard; no site code needed). Supersedes the older "MailerLite welcome email" item
 - **Confirm the old MailerLite token is deleted** — the new key (`MAILER_API_KEY` in Netlify, Production context only) was live and tested by Harry on 2026-12-17; the old token is still in git history, so it must be deleted in MailerLite if not already
 - **Momentary Notes open questions** (shipped in `23fad30`): Harry may want to revisit: the label reads "Take me back" (he once wrote "Take me home"); the play disc is filled all the time rather than only while pulsing; with sound blocked a first-time visitor sees a nearly blank page until they click, since no notes means no ink; and with `SPIN = 0` the orange bass spines now land in the same place every cycle and accumulate into four strong radial lines, where rotation used to smear them.
@@ -511,6 +511,8 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Recently Completed (rough reverse chronological)
 
+- **On-brand sign-up confirmation** — replaced the `alert()` popups with the taped postcard note in `subscribe-note.js` (see Shared Patterns)
+- **Internal docs off the live site** — `netlify.toml` build command removes `CLAUDE_CONTEXT.md` and the setup guide from the deploy copy (they were publicly readable)
 - **Moved MailerLite signups server-side** — the API key had been hardcoded in index, writing and blog-post; it now lives only in the `subscribe` function. Replaced with a new key (`MAILER_API_KEY`), sign-up tested live 2026-12-17
 - **`momentary.html`** — "Momentary Notes", generative music + ink kaleidoscope; added to the main nav (`23fad30`)
 - **Fixed broken nav links on essay pages** — `blog-post.html` is served at `/writing/:slug` with no `<base>`, so its relative `index.html` / `writing.html` nav links resolved to `/writing/index.html` and `/writing/writing.html`, both 404. Now absolute. Pre-existing bug, found while adding the new nav item

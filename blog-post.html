@@ -356,31 +356,7 @@ function toggleMenu(){
 }
 document.getElementById('hamburger').addEventListener('click', toggleMenu);
 
-/* ═══════════════════════════════════════════════════════════
-   SUBSCRIBE — MailerLite integration
-   ═══════════════════════════════════════════════════════════ */
-async function subscribe(inputId){
-  const input = document.getElementById(inputId);
-  const email = input.value.trim();
-  if(!email || !email.includes('@')){alert('Please enter a valid email.');return;}
-
-  try{
-    const res = await fetch('/api/subscribe',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email})
-    });
-    if(res.ok){
-      alert('Thanks for subscribing!');
-      input.value = '';
-    } else {
-      alert('Something went wrong. Please try again.');
-    }
-  }catch(e){
-    alert('Something went wrong. Please try again.');
-    console.error(e);
-  }
-}
+/* SUBSCRIBE — subscribe() and its confirmation note live in /subscribe-note.js */
 
 /* ═══════════════════════════════════════════════════════════
    BOTTOM SHEET — mobile annotation viewer
@@ -771,5 +747,6 @@ function loadDemoAnnotations(){
 
 loadPost();
 </script>
+<script src="/subscribe-note.js"></script>
 </body>
 </html>

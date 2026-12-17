@@ -305,31 +305,7 @@ addEventListener('scroll',()=>{
   lastY=y;
 },{passive:true});
 
-/* ═══════════════════════════════════════════════════════════
-   SUBSCRIBE — MailerLite integration
-   ═══════════════════════════════════════════════════════════ */
-async function subscribe(){
-  const email = document.getElementById('subEmail').value.trim();
-  if(!email || !email.includes('@')){alert('Please enter a valid email.');return;}
-
-
-  try{
-    const res = await fetch('/api/subscribe',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email})
-    });
-    if(res.ok){
-      alert('Thanks for subscribing!');
-      document.getElementById('subEmail').value = '';
-    } else {
-      alert('Something went wrong. Please try again.');
-    }
-  }catch(e){
-    alert('Something went wrong. Please try again.');
-    console.error(e);
-  }
-}
+/* SUBSCRIBE — subscribe() and its confirmation note live in subscribe-note.js */
 
 /* ═══════════════════════════════════════════════════════════
    NOTION API — Fetch published posts
@@ -604,5 +580,6 @@ function renderDemoData(){
 // Fetch on load
 fetchPosts();
 </script>
+<script src="subscribe-note.js"></script>
 </body>
 </html>
