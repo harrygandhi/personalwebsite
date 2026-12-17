@@ -31,6 +31,7 @@ Seven pages:
 ### Netlify Config (`netlify.toml`)
 ```toml
 [build]
+  command = "rm -f CLAUDE_CONTEXT.md 'Personal Website Setup Guide.md'"  # keep internal docs off the live site
   publish = "."
   functions = "netlify/functions"
 
@@ -473,7 +474,7 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Design Decisions & Gotchas
 
-- **No CSS framework**, no build step — plain HTML/CSS/JS inline styles
+- **No CSS framework**, no build step (the only build command deletes the two .md docs from the deploy copy so they are not publicly served; add any other private notes there) — plain HTML/CSS/JS inline styles
 - **Mobile breakpoint:** 900px (magic page also has 500px for card sizing)
 - **Touch targets:** 44px minimum on mobile
 - **Card masonry:** two explicit flex columns (not CSS `column-count`) so we can custom-place featured essays and balance heights

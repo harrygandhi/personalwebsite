@@ -1,4 +1,7 @@
 [build]
+  # The whole folder is published, so drop internal notes from the deploy
+  # copy before it goes live. Your local files are untouched.
+  command = "rm -f CLAUDE_CONTEXT.md 'Personal Website Setup Guide.md'"
   publish = "."
   functions = "netlify/functions"
 
