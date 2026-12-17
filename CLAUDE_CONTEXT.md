@@ -1,6 +1,6 @@
 # Harry Gandhi Personal Website — Context Document
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-17*
 
 ## Overview
 
@@ -498,18 +498,19 @@ Home page uses the same sunflower asset with **1.5s minimum display** if shown, 
 
 ## Pending Future Work (discussed, not done)
 
-- **Replace the MailerLite API key** — the old one was public in page code and remains in git history. Create a new key in MailerLite, set it as `MAILER_API_KEY` in Netlify env vars, redeploy, then delete the old key. Until the env var is set, signups return an error
+- **NEXT SESSION — better sign-up confirmation.** All three pages still use a plain browser `alert()` ("Thanks for subscribing!" / "Something went wrong") after Subscribe. Harry wants an on-brand replacement in the site style (cream, Brygada, orange accent). Shared `subscribe()` code lives in index, writing and blog-post (blog-post takes an input id, two forms). The function returns 400 for a bad email, 502 if MailerLite fails
+- **NEXT SESSION — automated welcome email** for new subscribers. Natural fit: a MailerLite automation triggered when someone joins group `181258728256833207` (set up in the MailerLite dashboard; no site code needed). Supersedes the older "MailerLite welcome email" item
+- **Confirm the old MailerLite token is deleted** — the new key (`MAILER_API_KEY` in Netlify, Production context only) was live and tested by Harry on 2026-12-17; the old token is still in git history, so it must be deleted in MailerLite if not already
 - **Momentary Notes open questions** (shipped in `23fad30`): Harry may want to revisit: the label reads "Take me back" (he once wrote "Take me home"); the play disc is filled all the time rather than only while pulsing; with sound blocked a first-time visitor sees a nearly blank page until they click, since no notes means no ink; and with `SPIN = 0` the orange bass spines now land in the same place every cycle and accumulate into four strong radial lines, where rotation used to smear them.
 - **Tag-based filtering** on writing page (Notion `Tags` multi-select + filter chips)
 - **Multi-image hero animation** on home (cycle through 4 color variants — currently just B&W↔color pair)
 - **Zapier auto-email** integration
-- **MailerLite welcome email** automation
 
 ---
 
 ## Recently Completed (rough reverse chronological)
 
-- **Moved MailerLite signups server-side** — the API key had been hardcoded in index, writing and blog-post; it now lives only in the `subscribe` function. The old key is still in git history, so it must be replaced in MailerLite (see Pending)
+- **Moved MailerLite signups server-side** — the API key had been hardcoded in index, writing and blog-post; it now lives only in the `subscribe` function. Replaced with a new key (`MAILER_API_KEY`), sign-up tested live 2026-12-17
 - **`momentary.html`** — "Momentary Notes", generative music + ink kaleidoscope; added to the main nav (`23fad30`)
 - **Fixed broken nav links on essay pages** — `blog-post.html` is served at `/writing/:slug` with no `<base>`, so its relative `index.html` / `writing.html` nav links resolved to `/writing/index.html` and `/writing/writing.html`, both 404. Now absolute. Pre-existing bug, found while adding the new nav item
 - Second riffle: dropped doozy between force cards (`[true, false, true]` → `[true, true]`)
